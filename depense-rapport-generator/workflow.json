@@ -1,0 +1,475 @@
+{
+  "nodes": [
+    {
+      "parameters": {
+        "triggerTimes": {
+          "item": [
+            {
+              "mode": "everyWeek",
+              "hour": 23,
+              "minute": 59,
+              "weekday": "0"
+            }
+          ]
+        }
+      },
+      "id": "e5fdc125-0f0f-4337-94a4-93d2f4fbcb9a",
+      "name": "Cron Weekly",
+      "type": "n8n-nodes-base.cron",
+      "typeVersion": 1,
+      "position": [
+        0,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "search",
+        "base": {
+          "__rl": true,
+          "value": "appIwiGKiQ6u1NZnP",
+          "mode": "list",
+          "cachedResultName": "FinanceTracker – Dépenses hebdomadaires",
+          "cachedResultUrl": "https://airtable.com/appIwiGKiQ6u1NZnP"
+        },
+        "table": {
+          "__rl": true,
+          "value": "tbl68Re1W2hE0HOfi",
+          "mode": "list",
+          "cachedResultName": "Expenses",
+          "cachedResultUrl": "https://airtable.com/appIwiGKiQ6u1NZnP/tbl68Re1W2hE0HOfi"
+        },
+        "options": {}
+      },
+      "id": "73d41505-cc34-4cff-abec-2bdebfe4e135",
+      "name": "Fetch Expenses",
+      "type": "n8n-nodes-base.airtable",
+      "typeVersion": 2,
+      "position": [
+        224,
+        0
+      ],
+      "credentials": {
+        "airtableTokenApi": {
+          "id": "ApSCFmsyge85hOr6",
+          "name": "Airtable Personal Access Token account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "functionCode": "const rows = items.map(i => i.json);\n\nlet total = 0;\nlet categories = {};\n\nfor (const r of rows) {\n  const amount = Number(r.Amount || 0);\n  total += amount;\n  if (!categories[r.Category]) categories[r.Category] = 0;\n  categories[r.Category] += amount;\n}\n\nreturn [{ json: { rows, total, categories, date: new Date().toISOString().split(\"T\")[0] } }];"
+      },
+      "id": "17f128d2-a65e-4b7e-a152-f44f80041616",
+      "name": "Compute Stats",
+      "type": "n8n-nodes-base.function",
+      "typeVersion": 1,
+      "position": [
+        464,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "driveId": {
+          "__rl": true,
+          "mode": "list",
+          "value": "My Drive"
+        },
+        "folderId": {
+          "__rl": true,
+          "mode": "list",
+          "value": "root",
+          "cachedResultName": "/ (Root folder)"
+        },
+        "options": {}
+      },
+      "id": "4ab7d1b5-a949-412f-b901-deb2324a6420",
+      "name": "Upload to Drive",
+      "type": "n8n-nodes-base.googleDrive",
+      "typeVersion": 3,
+      "position": [
+        1104,
+        -192
+      ]
+    },
+    {
+      "parameters": {
+        "resource": "message",
+        "subject": "votre rapport dépensière de la semaine",
+        "includeHtml": true,
+        "htmlMessage": "={{ $('Code in JavaScript').item.json.html }}",
+        "message": "=",
+        "toList": [
+          "singbodavyagonma@gmail.com"
+        ],
+        "additionalFields": {}
+      },
+      "id": "dd1f69f8-bd89-45c5-a38a-1e6b66a2f113",
+      "name": "Send Email",
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 1,
+      "position": [
+        1104,
+        128
+      ],
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "CKIfNWXahg0WU5mC",
+          "name": "Gmail account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "update",
+        "base": {
+          "__rl": true,
+          "value": "appIwiGKiQ6u1NZnP",
+          "mode": "list",
+          "cachedResultName": "FinanceTracker – Dépenses hebdomadaires",
+          "cachedResultUrl": "https://airtable.com/appIwiGKiQ6u1NZnP"
+        },
+        "table": {
+          "__rl": true,
+          "value": "tbl68Re1W2hE0HOfi",
+          "mode": "list",
+          "cachedResultName": "Expenses",
+          "cachedResultUrl": "https://airtable.com/appIwiGKiQ6u1NZnP/tbl68Re1W2hE0HOfi"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "Processed": true,
+            "id": "={{ $('Fetch Expenses').first().json.id }}"
+          },
+          "matchingColumns": [
+            "id"
+          ],
+          "schema": [
+            {
+              "id": "id",
+              "displayName": "id",
+              "required": false,
+              "defaultMatch": true,
+              "display": true,
+              "type": "string",
+              "readOnly": true,
+              "removed": false
+            },
+            {
+              "id": "Label",
+              "displayName": "Label",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": true
+            },
+            {
+              "id": "Amount",
+              "displayName": "Amount",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "number",
+              "readOnly": false,
+              "removed": true
+            },
+            {
+              "id": "Category",
+              "displayName": "Category",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "options",
+              "options": [
+                {
+                  "name": "Transport",
+                  "value": "Transport"
+                },
+                {
+                  "name": "Food",
+                  "value": "Food"
+                },
+                {
+                  "name": "Achats",
+                  "value": "Achats"
+                },
+                {
+                  "name": "Abonnement",
+                  "value": "Abonnement"
+                },
+                {
+                  "name": "Internet",
+                  "value": "Internet"
+                },
+                {
+                  "name": "Santé",
+                  "value": "Santé"
+                },
+                {
+                  "name": "Sortie",
+                  "value": "Sortie"
+                },
+                {
+                  "name": "Autres",
+                  "value": "Autres"
+                }
+              ],
+              "readOnly": false,
+              "removed": true
+            },
+            {
+              "id": "Date",
+              "displayName": "Date",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "dateTime",
+              "readOnly": false,
+              "removed": true
+            },
+            {
+              "id": "Week Number",
+              "displayName": "Week Number",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": true
+            },
+            {
+              "id": "Processed",
+              "displayName": "Processed",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "boolean",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "Created At",
+              "displayName": "Created At",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "dateTime",
+              "readOnly": false,
+              "removed": true
+            },
+            {
+              "id": "Note IA",
+              "displayName": "Note IA",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": true
+            },
+            {
+              "id": "Week Number 2",
+              "displayName": "Week Number 2",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "string",
+              "readOnly": true,
+              "removed": true
+            },
+            {
+              "id": "Month",
+              "displayName": "Month",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "string",
+              "readOnly": true,
+              "removed": true
+            },
+            {
+              "id": "Is This Week?",
+              "displayName": "Is This Week?",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "string",
+              "readOnly": true,
+              "removed": true
+            },
+            {
+              "id": "Expense Summary (AI)",
+              "displayName": "Expense Summary (AI)",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": true
+            },
+            {
+              "id": "Category Suggestion (AI)",
+              "displayName": "Category Suggestion (AI)",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": true
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "id": "ba82a7c2-3037-4066-b75e-9881f199c550",
+      "name": "Mark as Processed",
+      "type": "n8n-nodes-base.airtable",
+      "typeVersion": 2,
+      "position": [
+        1344,
+        128
+      ],
+      "credentials": {
+        "airtableTokenApi": {
+          "id": "ApSCFmsyge85hOr6",
+          "name": "Airtable Personal Access Token account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "// La variable 'items' contient le tableau d'objets JSON provenant du nœud précédent\nconst data = items[0].json; // Récupère le premier (et unique) objet JSON contenant toutes nos données\n\n// Fonction utilitaire pour formater la monnaie (si les montants sont en centimes)\nfunction formatCurrency(amount) {\n  // Assure-toi que amount est un nombre\n  if (typeof amount !== 'number') {\n    amount = parseFloat(amount);\n  }\n  if (isNaN(amount)) {\n    return 'N/A';\n  }\n  // Divise par 100 si les montants sont stockés en centimes dans Airtable\n  return new Intl.NumberFormat('fr-FR', { style: 'currency', currency: 'EUR' }).format(amount / 100);\n}\n\n// Construction du tableau des transactions\nlet transactionsTableRows = '';\nif (data.rows && data.rows.length > 0) {\n    for (const record of data.rows) {\n        transactionsTableRows += `\n            <tr>\n                <td>${record.Label}</td>\n                <td>${formatCurrency(record.Amount)}</td>\n                <td>${record.Category}</td>\n                <td>${record.Date}</td>\n            </tr>\n        `;\n    }\n} else {\n    transactionsTableRows = `<tr><td colspan=\"4\">Aucune transaction pour cette semaine.</td></tr>`;\n}\n\n\n// Construction du résumé par catégorie\nlet categoriesSummaryList = '';\nif (data.categories) {\n    for (const category in data.categories) {\n        if (data.categories.hasOwnProperty(category)) {\n            categoriesSummaryList += `\n                <li><strong>${category}:</strong> ${formatCurrency(data.categories[category])}</li>\n            `;\n        }\n    }\n}\n\n\n// Récupération des dates (assumant qu'elles sont déjà formatées ou facilement formatables)\nconst dateRapport = data.date || new Date().toLocaleDateString('fr-FR'); // Utilise la date de l'output ou la date actuelle\nconst dateGeneration = data.dateGeneration || new Date().toLocaleDateString('fr-FR'); // Utilise la date de génération de l'output ou la date actuelle\n\nconst totalSemaineFormatted = formatCurrency(data.total);\nconst nbTransactions = data.rows ? data.rows.length : 0;\nconst evolutionPourcent = data.evolutionPourcent || \"+0%\"; // Si non fourni, utilise \"+0%\"\nconst evolutionPourcentColor = data.evolutionPourcentColor || \"#FF9F1C\"; // Par défaut orange\n\nconst htmlContent = `\n<!DOCTYPE html>\n<html lang=\"fr\">\n<head>\n    <meta charset=\"UTF-8\">\n    <meta name=\"viewport\" content=\"width=device-width, initial-scale=1.0\">\n    <title>Rapport Financier Hebdomadaire</title>\n    <style>\n        body {\n            font-family: Arial, sans-serif;\n            margin: 0;\n            padding: 20px;\n            color: #333;\n            line-height: 1.6;\n        }\n        .container {\n            max-width: 800px;\n            margin: 0 auto;\n            background: #fff;\n            padding: 30px;\n            border-radius: 8px;\n            box-shadow: 0 0 10px rgba(0,0,0,0.1);\n        }\n        header {\n            text-align: center;\n            padding-bottom: 20px;\n            border-bottom: 2px solid #286DA8;\n            margin-bottom: 30px;\n        }\n        header h1 {\n            color: #286DA8;\n            margin: 0;\n            font-size: 28px;\n        }\n        header p {\n            color: #666;\n            font-size: 14px;\n        }\n        h2 {\n            color: #4A8CD3;\n            border-bottom: 1px solid #eee;\n            padding-bottom: 10px;\n            margin-top: 30px;\n            font-size: 22px;\n        }\n        .summary-card {\n            background: #f0f8ff;\n            border: 1px solid #d9edf7;\n            padding: 15px 20px;\n            border-radius: 5px;\n            margin-bottom: 20px;\n            display: flex;\n            justify-content: space-between;\n            align-items: center;\n        }\n        .summary-item {\n            flex: 1;\n            text-align: center;\n        }\n        .summary-item strong {\n            display: block;\n            font-size: 24px;\n            color: #286DA8;\n            margin-bottom: 5px;\n        }\n        .summary-item span {\n            font-size: 14px;\n            color: #555;\n        }\n        .summary-item.evolution strong {\n            color: ${evolutionPourcentColor};\n        }\n        table {\n            width: 100%;\n            border-collapse: collapse;\n            margin-bottom: 30px;\n        }\n        table th, table td {\n            border: 1px solid #ddd;\n            padding: 10px;\n            text-align: left;\n        }\n        table th {\n            background-color: #f2f2f2;\n            color: #333;\n            font-weight: bold;\n        }\n        .category-summary ul {\n            list-style: none;\n            padding: 0;\n            display: flex;\n            flex-wrap: wrap;\n            gap: 15px;\n        }\n        .category-summary li {\n            background: #e9f7ef;\n            border: 1px solid #d0e9c6;\n            padding: 10px 15px;\n            border-radius: 5px;\n            flex: 1 1 calc(33% - 15px); /* 3 colonnes */\n            min-width: 180px; /* Taille minimale pour éviter un trop petit affichage */\n            box-sizing: border-box;\n            font-size: 14px;\n        }\n        .category-summary li strong {\n            color: #286DA8;\n        }\n        footer {\n            text-align: center;\n            padding-top: 20px;\n            border-top: 1px solid #eee;\n            margin-top: 40px;\n            font-size: 12px;\n            color: #777;\n        }\n    </style>\n</head>\n<body>\n    <div class=\"container\">\n        <header>\n            <h1>Rapport Financier Hebdomadaire</h1>\n            <p>Semaine du ${dateRapport}</p>\n        </header>\n\n        <h2>Résumé des Dépenses</h2>\n        <div class=\"summary-card\">\n            <div class=\"summary-item\">\n                <strong>${totalSemaineFormatted}</strong>\n                <span>Total de la Semaine</span>\n            </div>\n            <div class=\"summary-item\">\n                <strong>${nbTransactions}</strong>\n                <span>Nombre de Transactions</span>\n            </div>\n            <div class=\"summary-item evolution\">\n                <strong>${evolutionPourcent}</strong>\n                <span>Évolution vs. Semaine Précédente</span>\n            </div>\n        </div>\n\n        <h2>Détail des Transactions</h2>\n        <table>\n            <thead>\n                <tr>\n                    <th>Label</th>\n                    <th>Montant</th>\n                    <th>Catégorie</th>\n                    <th>Date</th>\n                </tr>\n            </thead>\n            <tbody>\n                ${transactionsTableRows}\n            </tbody>\n        </table>\n\n        <h2>Résumé par Catégorie</h2>\n        <div class=\"category-summary\">\n            <ul>\n                ${categoriesSummaryList}\n            </ul>\n        </div>\n\n        <footer>\n            Généré automatiquement le ${dateGeneration}\n        </footer>\n    </div>\n</body>\n</html>\n`;\n\nreturn [{\n  json: {\n    html: htmlContent // Renvoie le HTML complet sous une clé 'html'\n  }\n}];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        672,
+        0
+      ],
+      "id": "e6a8fc62-bbdb-41b1-a559-2709d067a3b5",
+      "name": "Code in JavaScript"
+    },
+    {
+      "parameters": {
+        "html_content": "={{ $json.html }}",
+        "css_content": "="
+      },
+      "type": "n8n-nodes-htmlcsstopdf.htmlcsstopdf",
+      "typeVersion": 1,
+      "position": [
+        880,
+        0
+      ],
+      "id": "5604a213-2b24-4679-b3b4-c9670aa3c209",
+      "name": "HTML to PDF",
+      "credentials": {
+        "htmlcsstopdfApi": {
+          "id": "6g7kw2Ygxld7ooFj",
+          "name": "HTML to PDF account"
+        }
+      }
+    }
+  ],
+  "connections": {
+    "Cron Weekly": {
+      "main": [
+        [
+          {
+            "node": "Fetch Expenses",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Fetch Expenses": {
+      "main": [
+        [
+          {
+            "node": "Compute Stats",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Compute Stats": {
+      "main": [
+        [
+          {
+            "node": "Code in JavaScript",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Upload to Drive": {
+      "main": [
+        []
+      ]
+    },
+    "Send Email": {
+      "main": [
+        [
+          {
+            "node": "Mark as Processed",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Code in JavaScript": {
+      "main": [
+        [
+          {
+            "node": "HTML to PDF",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "HTML to PDF": {
+      "main": [
+        [
+          {
+            "node": "Send Email",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Upload to Drive",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "pinData": {},
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "b6ddebf403a8dcc54c0bb921ec7df6c3f56967a62f709afdd069a5814bf60197"
+  }
+}

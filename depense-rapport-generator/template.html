@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Rapport Financier Hebdomadaire</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            margin: 0;
+            padding: 20px;
+            color: #333;
+            line-height: 1.6;
+        }
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+            background: #fff;
+            padding: 30px;
+            border-radius: 8px;
+            box-shadow: 0 0 10px rgba(0,0,0,0.1);
+        }
+        header {
+            text-align: center;
+            padding-bottom: 20px;
+            border-bottom: 2px solid #286DA8;
+            margin-bottom: 30px;
+        }
+        header h1 {
+            color: #286DA8;
+            margin: 0;
+            font-size: 28px;
+        }
+        header p {
+            color: #666;
+            font-size: 14px;
+        }
+        h2 {
+            color: #4A8CD3;
+            border-bottom: 1px solid #eee;
+            padding-bottom: 10px;
+            margin-top: 30px;
+            font-size: 22px;
+        }
+        .summary-card {
+            background: #f0f8ff;
+            border: 1px solid #d9edf7;
+            padding: 15px 20px;
+            border-radius: 5px;
+            margin-bottom: 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        .summary-item {
+            flex: 1;
+            text-align: center;
+        }
+        .summary-item strong {
+            display: block;
+            font-size: 24px;
+            color: #286DA8;
+            margin-bottom: 5px;
+        }
+        .summary-item span {
+            font-size: 14px;
+            color: #555;
+        }
+        .summary-item.evolution strong {
+            color: ${evolutionPourcentColor};
+        }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-bottom: 30px;
+        }
+        table th, table td {
+            border: 1px solid #ddd;
+            padding: 10px;
+            text-align: left;
+        }
+        table th {
+            background-color: #f2f2f2;
+            color: #333;
+            font-weight: bold;
+        }
+        .category-summary ul {
+            list-style: none;
+            padding: 0;
+            display: flex;
+            flex-wrap: wrap;
+            gap: 15px;
+        }
+        .category-summary li {
+            background: #e9f7ef;
+            border: 1px solid #d0e9c6;
+            padding: 10px 15px;
+            border-radius: 5px;
+            flex: 1 1 calc(33% - 15px); /* 3 colonnes */
+            min-width: 180px; /* Taille minimale pour éviter un trop petit affichage */
+            box-sizing: border-box;
+            font-size: 14px;
+        }
+        .category-summary li strong {
+            color: #286DA8;
+        }
+        footer {
+            text-align: center;
+            padding-top: 20px;
+            border-top: 1px solid #eee;
+            margin-top: 40px;
+            font-size: 12px;
+            color: #777;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>Rapport Financier Hebdomadaire</h1>
+            <p>Semaine du ${dateRapport}</p>
+        </header>
+
+        <h2>Résumé des Dépenses</h2>
+        <div class="summary-card">
+            <div class="summary-item">
+                <strong>${totalSemaineFormatted}</strong>
+                <span>Total de la Semaine</span>
+            </div>
+            <div class="summary-item">
+                <strong>${nbTransactions}</strong>
+                <span>Nombre de Transactions</span>
+            </div>
+            <div class="summary-item evolution">
+                <strong>${evolutionPourcent}</strong>
+                <span>Évolution vs. Semaine Précédente</span>
+            </div>
+        </div>
+
+        <h2>Détail des Transactions</h2>
+        <table>
+            <thead>
+                <tr>
+                    <th>Label</th>
+                    <th>Montant</th>
+                    <th>Catégorie</th>
+                    <th>Date</th>
+                </tr>
+            </thead>
+            <tbody>
+                ${transactionsTableRows}
+            </tbody>
+        </table>
+
+        <h2>Résumé par Catégorie</h2>
+        <div class="category-summary">
+            <ul>
+                ${categoriesSummaryList}
+            </ul>
+        </div>
+
+        <footer>
+            Généré automatiquement le ${dateGeneration}
+        </footer>
+    </div>
+</body>
+</html>
